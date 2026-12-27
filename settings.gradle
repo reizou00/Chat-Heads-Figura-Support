@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'chat-heads-figura-support'
+rootProject.name = 'chat_heads_figura_support'

@@ -7,29 +7,26 @@
  */
 package com.chat_heads_figura.mixin;
 
+import com.chat_heads_figura.gui.ChatHeadsFiguraPortraitRenderState;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.config.Configs;
 import org.figuramc.figura.mixin.gui.GuiGraphicsAccessor;
-import org.figuramc.figura.model.rendering.AvatarRenderer;
 import org.figuramc.figura.model.rendering.PartFilterScheme;
 import org.figuramc.figura.utils.ui.UIHelper;
-import org.joml.Vector3f;
+import org.joml.Matrix3x2fStack;
+import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Avatar.class)
 public abstract class AvatarMixin implements ChatHeadsAvatar {
-
-    @Shadow
-    public AvatarRenderer renderer;
 
     @Shadow
     public boolean loaded;
@@ -40,62 +37,55 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
     @Override
-    public boolean chatHeads$renderPortrait(GuiGraphics gui, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow) {
-        if (Configs.AVATAR_PORTRAIT.value && this.renderer != null && this.loaded) {
-            PoseStack pose = gui.pose();
-            pose.pushPose();
-            pose.translate(x, y, (double) 0.0F);
-            pose.scale(modelScale, modelScale * (float) (upsideDown ? 1 : -1), modelScale);
-            pose.mulPose(Axis.XP.rotationDegrees(180.0F));
-            Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
-
-            int x1 = (int) pos.x;
-            int y1 = (int) pos.y;
-            int x2 = (int) pos.x + size;
-            int y2 = (int) pos.y + size;
-
-            gui.pose().pushPose();
-            gui.pose().setIdentity();
-            gui.enableScissor(x1, y1, x2, y2);
-            gui.pose().popPose();
-
-            UIHelper.paperdoll = true;
-            UIHelper.dollScale = 16.0F;
-            double translationX = 0.25F;
-            double translationY = upsideDown ? (double) 0.0F : (double) 0.5F;
-            double translationZ = 0.0F;
-
-            // 明るさを決める
-            int light = 15728880;
-
-            // 影を書く場合
-            if (drawShadow) {
-                // 近いとかぶってしまうのですこし後ろに設置。X軸を180度回転しているため、負ではなく正の値にしている。
-                translationZ = 0.1F;
-                // 暗くして影っぽく
-                light = 3932220;
-            }
-
-            pose.translate(translationX, translationY, translationZ);
-            Lighting.setupForFlatItems();
-            MultiBufferSource.BufferSource buffer = ((GuiGraphicsAccessor) gui).getBufferSource();
-
-            this.renderer.allowPivotParts = false;
-            this.renderer.setupRenderer(PartFilterScheme.PORTRAIT, buffer, pose, 1.0F, light, alpha, OverlayTexture.NO_OVERLAY, false, false);
-            int comp = this.renderer.renderSpecialParts();
-
-            boolean ret = comp > 0 || avatar.headRender(pose, buffer, light, false);
-
-            buffer.endBatch();
-            pose.popPose();
-            gui.disableScissor();
-
-            UIHelper.paperdoll = false;
-            this.renderer.allowPivotParts = true;
-
-            return ret;
-        } else {
+    public boolean chatHeadsFiguraSupport$submitPortraitDraw(GuiGraphics gui, Identifier fallback, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, int light) {
+        if (!Configs.AVATAR_PORTRAIT.value || avatar.renderer == null || !loaded)
             return false;
-        }
+
+        Matrix3x2fStack pose = gui.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.rotate(180f * (float) (Math.PI / 180.0));
+
+        Vector2f pos = pose.transformPosition(new Vector2f());
+
+        int x1 = (int) pos.x;
+        int y1 = (int) pos.y;
+        int x2 = (int) pos.x + size;
+        int y2 = (int) pos.y + size;
+
+        gui.pose().pushMatrix();
+        gui.pose().identity();
+        gui.enableScissor(x1, y1, x2, y2);
+        gui.pose().popMatrix();
+
+        pose.translate((float)(4d / 16d), (float) (upsideDown ? 0 : (8d / 16d)));
+
+        ChatHeadsFiguraPortraitRenderState state = new ChatHeadsFiguraPortraitRenderState(avatar, fallback, modelScale, upsideDown, x1, y1, x2, y2, (float)size, ((GuiGraphicsAccessor)gui).figura$getScissorStack().peek(), alpha, light);
+        gui.fill(x1, y1, x2, y2, -1);
+        ((GuiGraphicsAccessor)gui).figura$getRenderState().submitPicturesInPictureState(state);
+        gui.pose().popMatrix();
+
+        gui.disableScissor();
+
+        return true;
+    }
+
+
+    @Unique
+    @Override
+    public boolean chatHeadsFiguraSupport$renderHeadForPortrait(MultiBufferSource.BufferSource buffer, PoseStack stack, int light, float modelScale, boolean upsideDown, float alpha) {
+        stack.pushPose();
+        stack.scale(2.0F, 2.0F, 2.0F);
+        avatar.renderer.allowPivotParts = false;
+        UIHelper.paperdoll = true;
+        UIHelper.dollScale = 16.0F;
+        avatar.renderer.setupRenderer(PartFilterScheme.PORTRAIT, buffer, stack, 1.0F, light, alpha, OverlayTexture.NO_OVERLAY, false, false);
+        int comp = avatar.renderer.renderSpecialParts();
+        boolean ret = comp > 0 || avatar.headRender(stack, buffer, light, false);
+        stack.popPose();
+        buffer.endBatch();
+        UIHelper.paperdoll = false;
+        avatar.renderer.allowPivotParts = true;
+        return ret;
     }
 }

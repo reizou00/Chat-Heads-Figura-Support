@@ -1,13 +1,9 @@
-# Chat Heads Figura Support
-Chat Headsのよ～にFiguarの顔がチャットメッセージの横に出てくるよ。
+# ChatHeads Figura Support
 
-<img width="466" height="78" alt="image" src="https://github.com/user-attachments/assets/9b8d1513-5724-442b-8ad7-b5ee694d3fa2" />
+## Setup
 
-## 動作確認バージョン
-1.21.4 ~ 1.21.5
+For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
 
 ## License
-MPL 2.0
 
-## ※注意
-必ず[Figura](https://modrinth.com/mod/figura)と[ChatHeads](https://modrinth.com/mod/chat-heads)を入れてね！
+This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
