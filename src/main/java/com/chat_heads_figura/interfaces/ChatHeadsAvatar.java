@@ -7,10 +7,10 @@
  */
 package com.chat_heads_figura.interfaces;
 
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.spongepowered.asm.mixin.Unique;
 
 public interface ChatHeadsAvatar {
     @Unique
-    boolean chatHeads$renderPortrait(GuiGraphics gui, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow);
+    boolean chatHeads$renderPortrait(PoseStack poseStack, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow);
 }

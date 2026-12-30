@@ -8,9 +8,9 @@
 package com.chat_heads_figura.mixin;
 
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
+import com.mojang.blaze3d.vertex.PoseStack;
 import dzwdz.chat_heads.ChatHeads;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.player.Player;
@@ -24,13 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChatHeads.class)
 public class ChatHeadsMixin {
     @Inject(
-            method = "renderChatHead(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/multiplayer/PlayerInfo;FZ)V",
+            method = "renderChatHead(Lcom/mojang/blaze3d/vertex/PoseStack;IILnet/minecraft/client/multiplayer/PlayerInfo;FZ)V",
             at = @At("HEAD"),
             cancellable = true,
             remap = false
     )
     private static void renderFiguraHead(
-            GuiGraphics guiGraphics, int x, int y, PlayerInfo owner, float opacity, boolean drawShadow, CallbackInfo ci) {
+            PoseStack matrixStack, int x, int y, PlayerInfo owner, float opacity, boolean drawShadow, CallbackInfo ci) {
 
         int shadowOffset = drawShadow ? -1 : 0;
 
@@ -41,18 +41,19 @@ public class ChatHeadsMixin {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.level != null ?
                 mc.level.getPlayerByUUID(owner.getProfile().getId()) : null;
+
         if (player == null) return;
 
         // 影を描画
         if (drawShadow) {
             ((ChatHeadsAvatar) avatar).chatHeads$renderPortrait(
-                    guiGraphics, x + 1, y, 8, 16f, LivingEntityRenderer.isEntityUpsideDown(player), opacity, true);
+                    matrixStack, x + 1, y, 8, 16f, LivingEntityRenderer.isEntityUpsideDown(player), opacity, true);
         }
 
         // 表示するデータを取得
         // 描画出来なかったら元のメソッドの動作にする。
         if (!((ChatHeadsAvatar) avatar).chatHeads$renderPortrait(
-                guiGraphics, x, y + shadowOffset, 8, 16f, LivingEntityRenderer.isEntityUpsideDown(player), opacity, false)) return;
+                matrixStack, x, y + shadowOffset, 8, 16f, LivingEntityRenderer.isEntityUpsideDown(player), opacity, false)) return;
 
         // 元のメソッドはもういらへん！
         ci.cancel();

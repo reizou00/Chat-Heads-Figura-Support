@@ -10,9 +10,8 @@ package com.chat_heads_figura.mixin;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.figuramc.figura.avatar.Avatar;
@@ -20,7 +19,7 @@ import org.figuramc.figura.config.Configs;
 import org.figuramc.figura.model.rendering.AvatarRenderer;
 import org.figuramc.figura.model.rendering.PartFilterScheme;
 import org.figuramc.figura.utils.ui.UIHelper;
-import org.joml.Vector3f;
+import com.mojang.math.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -40,44 +39,28 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
     @Override
-    public boolean chatHeads$renderPortrait(GuiGraphics gui, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow) {
+    public boolean chatHeads$renderPortrait(PoseStack pose, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow) {
         if (Configs.AVATAR_PORTRAIT.value && this.renderer != null && this.loaded) {
-
-            // 一旦ここで描画を終わらせる、こうしないと後で切り取っちゃダメな所も切り取っちゃう
-            gui.flush();
-
-            PoseStack pose = gui.pose();
             pose.pushPose();
             pose.translate(x, y, 0d);
             pose.scale(modelScale, modelScale * (upsideDown ? 1 : -1), modelScale);
-            pose.mulPose(Axis.XP.rotationDegrees(180f));
-            Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
-
-            int x1 = (int) pos.x;
-            int y1 = (int) pos.y;
-            int x2 = (int) pos.x + size;
-            int y2 = (int) pos.y + size;
-
-            gui.pose().pushPose();
-            gui.pose().setIdentity();
-            gui.enableScissor(x1, y1, x2, y2);
-            gui.pose().popPose();
+            pose.mulPose(Vector3f.XP.rotationDegrees(180f));
 
             UIHelper.paperdoll = true;
-            UIHelper.dollScale = 16.0F;
+            UIHelper.dollScale = 16f;
             double translationX = 0.25F;
             double translationY = upsideDown ? (double) 0.0F : (double) 0.5F;
             double translationZ = 0.0F;
 
             // 明るさを決める
-            int light = 15728880;
-
-            // 影を書く場合
+            int light;
             if (drawShadow) {
                 // 近いとかぶってしまうのですこし後ろに設置。X軸を180度回転しているため、負ではなく正の値にしている。
                 translationZ = 0.1F;
                 // 暗くして影っぽく
-                light = 3932220;
+                light = LightTexture.FULL_BRIGHT / 4;
+            } else {
+                light = LightTexture.FULL_BRIGHT;
             }
 
             pose.translate(translationX, translationY, translationZ);
@@ -85,18 +68,18 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
             Lighting.setupForFlatItems();
             MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
 
-            this.renderer.allowPivotParts = false;
-            this.renderer.setupRenderer(PartFilterScheme.PORTRAIT, buffer, pose, 1.0F, light, alpha, OverlayTexture.NO_OVERLAY, false, false);
-            int comp = this.renderer.renderSpecialParts();
+            renderer.allowPivotParts = false;
+            renderer.setupRenderer(PartFilterScheme.PORTRAIT, buffer, pose, 1f, light, alpha, OverlayTexture.NO_OVERLAY, false, false);
+            int comp = renderer.renderSpecialParts();
 
             boolean ret = comp > 0 || avatar.headRender(pose, buffer, light, false);
 
             buffer.endBatch();
             pose.popPose();
-            gui.disableScissor();
 
             UIHelper.paperdoll = false;
-            this.renderer.allowPivotParts = true;
+
+            renderer.allowPivotParts = true;
 
             return ret;
         } else {
