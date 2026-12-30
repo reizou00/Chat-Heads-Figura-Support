@@ -12,7 +12,7 @@ import com.chat_heads_figura.interfaces.ChatHeadsChatComponent;
 import dzwdz.chat_heads.ChatHeads;
 import dzwdz.chat_heads.HeadData;
 import dzwdz.chat_heads.mixininterface.HeadRenderable;
-import net.minecraft.client.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -33,7 +33,7 @@ public class ChatComponentInnerMixin {
     private void chatHeadsFiguraSupport$renderFiguraHead(GuiMessage.Line line, int lineIndex, float alpha, CallbackInfo ci) {
         if (line != null) {
 
-            ChatComponent chatComponent = Minecraft.getInstance().gui.getChat();
+            ChatComponent chatComponent = Minecraft.getInstance().gui.hud.getChat();
             if (chatComponent instanceof ChatHeadsChatComponent access) {
 
                 Minecraft mc = access.chatHeadsFiguraSupport$getMinecraft();
@@ -53,7 +53,7 @@ public class ChatComponentInnerMixin {
 
                 PlayerInfo playerInfo = data.playerInfo();
 
-                final float textOpacity = ((Double)mc.options.chatOpacity().get()).floatValue() * 0.9F + 0.1F;
+                final float textOpacity = (mc.options.chatOpacity().get()).floatValue() * 0.9F + 0.1F;
 
                 if (playerInfo != null) {
                     ChatHeads.renderChatHead(

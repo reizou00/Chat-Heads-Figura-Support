@@ -8,7 +8,7 @@
 package com.chat_heads_figura.mixin;
 
 import dzwdz.chat_heads.HeadData;
-import net.minecraft.client.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 

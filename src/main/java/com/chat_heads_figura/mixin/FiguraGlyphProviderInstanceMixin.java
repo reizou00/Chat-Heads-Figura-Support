@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.avatar.AvatarManager;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,10 +32,10 @@ public abstract class FiguraGlyphProviderInstanceMixin {
             method = "renderSprite",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/font/PlayerGlyphProvider$Instance;renderQuad(Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IFFFFFIFFIIII)V"
+                    target = "Lnet/minecraft/client/gui/font/PlayerGlyphProvider$Instance;renderQuad(Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/vertex/VertexConsumer;IFFFFFIFFIIII)V"
             ),
             cancellable = true)
-    public void chatHeadsFiguraSupport$cancelRender(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j, CallbackInfo ci) {
+    public void chatHeadsFiguraSupport$cancelRender(Matrix4fc pose, VertexConsumer buffer, int packedLightCoords, float offsetX, float offsetY, float z, int color, CallbackInfo ci) {
         UUID uuid = skin().get().gameProfile().id();
 
         Avatar avatar = AvatarManager.getAvatarForPlayer(uuid);

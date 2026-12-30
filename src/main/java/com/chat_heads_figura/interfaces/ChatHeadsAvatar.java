@@ -8,15 +8,15 @@
 package com.chat_heads_figura.interfaces;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Unique;
 
 public interface ChatHeadsAvatar {
     @Unique
-    boolean chatHeadsFiguraSupport$submitPortraitDraw(GuiGraphics gui, Identifier fallback, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, int light);
+    boolean chatHeadsFiguraSupport$submitPortraitDraw(GuiGraphicsExtractor gui, Identifier fallback, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, int light);
 
     @Unique
-    boolean chatHeadsFiguraSupport$renderHeadForPortrait(MultiBufferSource.BufferSource buffer, PoseStack stack, int light, float modelScale, boolean upsideDown, float alpha);
+    boolean chatHeadsFiguraSupport$renderHeadForPortrait(SubmitNodeCollector submitNodeCollector, PoseStack stack, int light, float modelScale, boolean upsideDown, float alpha);
 }

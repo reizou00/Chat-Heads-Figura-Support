@@ -10,13 +10,13 @@ package com.chat_heads_figura.mixin;
 import com.chat_heads_figura.gui.ChatHeadsFiguraPortraitRenderState;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.figuramc.figura.avatar.Avatar;
 import org.figuramc.figura.config.Configs;
-import org.figuramc.figura.mixin.gui.GuiGraphicsAccessor;
+import org.figuramc.figura.mixin.gui.GuiGraphicsExtractorAccessor;
 import org.figuramc.figura.model.rendering.PartFilterScheme;
 import org.figuramc.figura.utils.ui.UIHelper;
 import org.joml.Matrix3x2fStack;
@@ -37,14 +37,14 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
     @Override
-    public boolean chatHeadsFiguraSupport$submitPortraitDraw(GuiGraphics gui, Identifier fallback, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, int light) {
+    public boolean chatHeadsFiguraSupport$submitPortraitDraw(GuiGraphicsExtractor gui, Identifier fallback, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, int light) {
         if (!Configs.AVATAR_PORTRAIT.value || avatar.renderer == null || !loaded)
             return false;
 
         Matrix3x2fStack pose = gui.pose();
         pose.pushMatrix();
         pose.translate(x, y);
-        pose.rotate(180f * (float) (Math.PI / 180.0));
+        pose.rotate((float) Math.PI);
 
         Vector2f pos = pose.transformPosition(new Vector2f());
 
@@ -58,32 +58,31 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
         gui.enableScissor(x1, y1, x2, y2);
         gui.pose().popMatrix();
 
-        pose.translate((float)(4d / 16d), (float) (upsideDown ? 0 : (8d / 16d)));
+        pose.translate(0.25F, (float)(upsideDown ? (double)0.0F : (double)0.5F));
 
-        ChatHeadsFiguraPortraitRenderState state = new ChatHeadsFiguraPortraitRenderState(avatar, fallback, modelScale, upsideDown, x1, y1, x2, y2, (float)size, ((GuiGraphicsAccessor)gui).figura$getScissorStack().peek(), alpha, light);
+        GuiGraphicsExtractorAccessor accessor = (GuiGraphicsExtractorAccessor) gui;
+        ChatHeadsFiguraPortraitRenderState state = new ChatHeadsFiguraPortraitRenderState(avatar, fallback, modelScale, upsideDown, x1, y1, x2, y2, (float)size, accessor.figura$getScissorStack().peek(), alpha, light);
         gui.fill(x1, y1, x2, y2, -1);
-        ((GuiGraphicsAccessor)gui).figura$getRenderState().submitPicturesInPictureState(state);
+        accessor.figura$getRenderState().addPicturesInPictureState(state);
         gui.pose().popMatrix();
 
         gui.disableScissor();
-
         return true;
     }
 
 
     @Unique
     @Override
-    public boolean chatHeadsFiguraSupport$renderHeadForPortrait(MultiBufferSource.BufferSource buffer, PoseStack stack, int light, float modelScale, boolean upsideDown, float alpha) {
+    public boolean chatHeadsFiguraSupport$renderHeadForPortrait(SubmitNodeCollector submitNodeCollector, PoseStack stack, int light, float modelScale, boolean upsideDown, float alpha) {
         stack.pushPose();
         stack.scale(2.0F, 2.0F, 2.0F);
         avatar.renderer.allowPivotParts = false;
         UIHelper.paperdoll = true;
         UIHelper.dollScale = 16.0F;
-        avatar.renderer.setupRenderer(PartFilterScheme.PORTRAIT, buffer, stack, 1.0F, light, alpha, OverlayTexture.NO_OVERLAY, false, false);
+        avatar.renderer.setupRenderer(PartFilterScheme.PORTRAIT, submitNodeCollector, stack, 1.0F, light, alpha, OverlayTexture.NO_OVERLAY, false, false, 0);
         int comp = avatar.renderer.renderSpecialParts();
-        boolean ret = comp > 0 || avatar.headRender(stack, buffer, light, false);
+        boolean ret = comp > 0 || avatar.headRender(stack, submitNodeCollector, light, false);
         stack.popPose();
-        buffer.endBatch();
         UIHelper.paperdoll = false;
         avatar.renderer.allowPivotParts = true;
         return ret;

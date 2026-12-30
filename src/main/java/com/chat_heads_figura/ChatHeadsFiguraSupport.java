@@ -7,8 +7,8 @@
  */
 package com.chat_heads_figura;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ChatHeadsFiguraSupport{
-	public static GuiGraphics guiGraphics;
+	public static GuiGraphicsExtractor guiGraphics;
 }

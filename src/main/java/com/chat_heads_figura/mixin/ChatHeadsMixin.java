@@ -10,7 +10,7 @@ package com.chat_heads_figura.mixin;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import dzwdz.chat_heads.ChatHeads;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
@@ -27,12 +27,12 @@ import java.util.UUID;
 @Mixin(ChatHeads.class)
 public class ChatHeadsMixin {
     @Inject(
-            method = "renderChatHead(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/multiplayer/PlayerInfo;FZ)V",
+            method = "renderChatHead(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/multiplayer/PlayerInfo;FZ)V",
             at = @At("HEAD"),
             cancellable = true,
             remap = false
     )
-    private static void chatHeadsFiguraSupport$renderFiguraHead(GuiGraphics guiGraphics, int x, int y, PlayerInfo owner, float opacity, boolean drawShadow, CallbackInfo ci) {
+    private static void chatHeadsFiguraSupport$renderFiguraHead(GuiGraphicsExtractor guiGraphics, int x, int y, PlayerInfo owner, float opacity, boolean drawShadow, CallbackInfo ci) {
 
         int shadowOffset = drawShadow ? -1 : 0;
 

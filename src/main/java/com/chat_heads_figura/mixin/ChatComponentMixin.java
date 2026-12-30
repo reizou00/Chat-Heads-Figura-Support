@@ -14,14 +14,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dzwdz.chat_heads.HeadData;
 import dzwdz.chat_heads.mixininterface.HeadRenderable;
-import net.minecraft.client.GuiMessage;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.util.FormattedCharSequence;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,18 +35,18 @@ public class ChatComponentMixin implements ChatHeadsChatComponent {
     Minecraft minecraft;
 
     @Inject(
-            method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("HEAD")
     )
-    private void chatHeadsFiguraSupport$captureData(GuiGraphics guiGraphics, Font font, int i, int j, int k, boolean bl, boolean bl2, CallbackInfo ci) {
+    private void chatHeadsFiguraSupport$captureData(GuiGraphicsExtractor guiGraphics, Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode displayMode, boolean changeCursorOnInsertions, CallbackInfo ci) {
         ChatHeadsFiguraSupport.guiGraphics = guiGraphics;
     }
 
     @Inject(
-            method = "render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IIZ)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
             at = @At("RETURN")
     )
-    private void chatHeadsFiguraSupport$forgetGuiGraphics(ChatComponent.ChatGraphicsAccess chatGraphicsAccess, int screenHeight, int ticks, boolean isChatting, CallbackInfo ci) {
+    private void chatHeadsFiguraSupport$forgetGuiGraphics(ChatComponent.ChatGraphicsAccess graphics, int screenHeight, int ticks, ChatComponent.DisplayMode displayMode, CallbackInfo ci) {
         ChatHeadsFiguraSupport.guiGraphics = null;
     }
 
@@ -57,13 +55,13 @@ public class ChatComponentMixin implements ChatHeadsChatComponent {
             method = "addMessageToDisplayQueue",
             at = @At(
                     value = "NEW",
-                    target = "net/minecraft/client/GuiMessage$Line"
+                    target = "(Lnet/minecraft/client/multiplayer/chat/GuiMessage;Lnet/minecraft/util/FormattedCharSequence;Z)Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;"
             )
     )
-    private GuiMessage.Line chatHeadsFiguraSupport$setLineData(int addedTime, FormattedCharSequence content, @Nullable GuiMessageTag tag, boolean endOfEntry, Operation<GuiMessage.Line> original, @Local(argsOnly = true) GuiMessage guiMessage) {
+    private GuiMessage.Line chatHeadsFiguraSupport$setLineData(GuiMessage parent, FormattedCharSequence content, boolean endOfEntry, Operation<GuiMessage.Line> original, @Local(argsOnly = true) GuiMessage guiMessage) {
 
         GuiMessage.Line line = original.call(
-                addedTime, content, tag, endOfEntry
+                guiMessage, content, endOfEntry
         );
 
         HeadData data = ((HeadRenderable) (Object) guiMessage)
