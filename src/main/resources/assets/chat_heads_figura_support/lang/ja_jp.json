@@ -1,4 +1,5 @@
 {
   "modmenu.descriptionTranslation.chat_heads_figura_support": "Chat Headsの顔を今使ってるFiguraアバターの顔に置き換えます。",
+  "text.autoconfig.chat_heads_figura_support.title": "Chat Heads Figura Support",
   "text.autoconfig.chat_heads_figura_support.option.enableClipping": "クリッピングを有効にする。"
 }
