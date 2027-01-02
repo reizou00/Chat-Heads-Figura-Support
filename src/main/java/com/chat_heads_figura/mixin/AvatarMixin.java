@@ -7,11 +7,13 @@
  */
 package com.chat_heads_figura.mixin;
 
+import com.chat_heads_figura.ChatHeadsFiguraSupport;
 import com.chat_heads_figura.config.ChatHeadsFiguraConfig;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dzwdz.chat_heads.Compat;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -39,6 +41,9 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     @Unique
     Avatar avatar = (Avatar) (Object) this;
 
+    @Unique
+    private boolean enableClipping = ChatHeadsFiguraSupport.ENABLE_CLIPPING;
+
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
     @Override
@@ -50,9 +55,11 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
             pose.scale(modelScale, modelScale * (float) (upsideDown ? 1 : -1), modelScale);
             pose.mulPose(Axis.XP.rotationDegrees(180.0F));
 
-            boolean enableClipping = AutoConfig.getConfigHolder(ChatHeadsFiguraConfig.class).getConfig().enableClipping;
+            if(Compat.isClothConfigLoaded()) {
+                this.enableClipping = AutoConfig.getConfigHolder(ChatHeadsFiguraConfig.class).getConfig().enableClipping;
+            }
 
-            if(enableClipping) {
+            if(this.enableClipping) {
                 Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
 
                 int x1 = (int) pos.x;
@@ -95,7 +102,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
 
             buffer.endBatch();
             pose.popPose();
-            if(enableClipping) gui.disableScissor();
+            if(this.enableClipping) gui.disableScissor();
 
             UIHelper.paperdoll = false;
             this.renderer.allowPivotParts = true;
