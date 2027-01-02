@@ -13,5 +13,5 @@ import me.shedaniel.autoconfig.annotation.Config;
 
 @Config(name = ChatHeadsFiguraSupport.MOD_ID)
 public class ChatHeadsFiguraConfig implements ConfigData {
-    public boolean enableClipping = true;
+    public boolean enableClipping = ChatHeadsFiguraSupport.ENABLE_CLIPPING;
 }
