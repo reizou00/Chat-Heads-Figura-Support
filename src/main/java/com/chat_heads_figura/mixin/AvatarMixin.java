@@ -7,6 +7,7 @@
  */
 package com.chat_heads_figura.mixin;
 
+import com.chat_heads_figura.ChatHeadsFiguraSupport;
 import com.chat_heads_figura.config.ChatHeadsFiguraConfig;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import com.mojang.blaze3d.platform.Lighting;
@@ -41,7 +42,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     Avatar avatar = (Avatar) (Object) this;
 
     @Unique
-    private boolean enableClipping = ChatHeadsFiguraConfig.ENABLE_CLIPPING;
+    private boolean enableClipping = ChatHeadsFiguraSupport.ENABLE_CLIPPING;
 
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
@@ -54,7 +55,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
             }
 
             // 一旦ここで描画を終わらせる、こうしないと後で切り取っちゃダメな所も切り取っちゃう
-            if(enableClipping) gui.flush();
+            if(this.enableClipping) gui.flush();
 
             PoseStack pose = gui.pose();
             pose.pushPose();
@@ -62,7 +63,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
             pose.scale(modelScale, modelScale * (float) (upsideDown ? 1 : -1), modelScale);
             pose.mulPose(Axis.XP.rotationDegrees(180.0F));
 
-            if(enableClipping) {
+            if(this.enableClipping) {
                 Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
 
                 int x1 = (int) pos.x;
@@ -106,7 +107,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
 
             buffer.endBatch();
             pose.popPose();
-            if(enableClipping) gui.disableScissor();
+            if(this.enableClipping) gui.disableScissor();
 
             UIHelper.paperdoll = false;
             this.renderer.allowPivotParts = true;
