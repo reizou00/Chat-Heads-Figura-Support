@@ -18,6 +18,12 @@
 	"icon": "assets/chat_heads_figura_support/icon.png",
 	"environment": "client",
 	"entrypoints": {
+		"main": [
+			"com.chat_heads_figura.ChatHeadsFiguraSupport"
+		],
+		"modmenu": [
+			"com.chat_heads_figura.config.ChatHeadsFiguraMenu"
+		]
 	},
 	"custom":  {
 		"modmenu": {

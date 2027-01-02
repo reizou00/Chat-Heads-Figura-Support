@@ -7,10 +7,13 @@
  */
 package com.chat_heads_figura.mixin;
 
+import com.chat_heads_figura.config.ChatHeadsFiguraConfig;
 import com.chat_heads_figura.interfaces.ChatHeadsAvatar;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dzwdz.chat_heads.Compat;
+import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -37,31 +40,41 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
     @Unique
     Avatar avatar = (Avatar) (Object) this;
 
+    @Unique
+    private boolean enableClipping = ChatHeadsFiguraConfig.ENABLE_CLIPPING;
+
     // 既存の表示ではalpha値をいじれないのでいじれるメソッドをここで決めておく
     @Unique
     @Override
     public boolean chatHeads$renderPortrait(GuiGraphics gui, int x, int y, int size, float modelScale, boolean upsideDown, float alpha, boolean drawShadow) {
         if (Configs.AVATAR_PORTRAIT.value && this.renderer != null && this.loaded) {
 
+            if(Compat.isClothConfigLoaded()) {
+                this.enableClipping = AutoConfig.getConfigHolder(ChatHeadsFiguraConfig.class).getConfig().enableClipping;
+            }
+
             // 一旦ここで描画を終わらせる、こうしないと後で切り取っちゃダメな所も切り取っちゃう
-            gui.flush();
+            if(enableClipping) gui.flush();
 
             PoseStack pose = gui.pose();
             pose.pushPose();
             pose.translate(x, y, (double) 0.0F);
             pose.scale(modelScale, modelScale * (float) (upsideDown ? 1 : -1), modelScale);
             pose.mulPose(Axis.XP.rotationDegrees(180.0F));
-            Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
 
-            int x1 = (int) pos.x;
-            int y1 = (int) pos.y;
-            int x2 = (int) pos.x + size;
-            int y2 = (int) pos.y + size;
+            if(enableClipping) {
+                Vector3f pos = pose.last().pose().transformPosition(new Vector3f());
 
-            gui.pose().pushPose();
-            gui.pose().setIdentity();
-            gui.enableScissor(x1, y1, x2, y2);
-            gui.pose().popPose();
+                int x1 = (int) pos.x;
+                int y1 = (int) pos.y;
+                int x2 = (int) pos.x + size;
+                int y2 = (int) pos.y + size;
+
+                gui.pose().pushPose();
+                gui.pose().setIdentity();
+                gui.enableScissor(x1, y1, x2, y2);
+                gui.pose().popPose();
+            }
 
             UIHelper.paperdoll = true;
             UIHelper.dollScale = 16.0F;
@@ -93,7 +106,7 @@ public abstract class AvatarMixin implements ChatHeadsAvatar {
 
             buffer.endBatch();
             pose.popPose();
-            gui.disableScissor();
+            if(enableClipping) gui.disableScissor();
 
             UIHelper.paperdoll = false;
             this.renderer.allowPivotParts = true;
