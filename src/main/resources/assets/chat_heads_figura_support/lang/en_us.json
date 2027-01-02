@@ -1,4 +1,5 @@
 {
   "modmenu.descriptionTranslation.chat_heads_figura_support": "Replaces Chat Heads' player heads with your active Figura avatar's face.",
+  "text.autoconfig.chat_heads_figura_support.title": "Chat Heads Figura Support",
   "text.autoconfig.chat_heads_figura_support.option.enableClipping": "Enable Clipping"
 }
