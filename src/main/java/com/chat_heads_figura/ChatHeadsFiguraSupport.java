@@ -1,0 +1,16 @@
+package com.chat_heads_figura;
+
+import com.chat_heads_figura.config.ChatHeadsFiguraConfig;
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
+import net.fabricmc.api.ModInitializer;
+
+public class ChatHeadsFiguraSupport implements ModInitializer {
+
+    public static final String MOD_ID = "chat_heads_figura_support";
+
+    @Override
+    public void onInitialize() {
+        AutoConfig.register(ChatHeadsFiguraConfig.class, JanksonConfigSerializer::new);
+    }
+}
